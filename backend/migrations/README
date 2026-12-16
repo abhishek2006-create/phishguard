@@ -1,0 +1,26 @@
+PhishGuard database migrations
+==============================
+
+The Alembic environment imports `Base.metadata` from the application. By
+default, the database URL comes from `app.config.DATABASE_URL`, which resolves
+to `backend/phishguard.db` relative to this project. For tests and maintenance,
+`PHISHGUARD_DATABASE_URL` can point Alembic to a disposable SQLite file.
+
+For a new, empty database, run from the backend directory:
+
+    python -m alembic upgrade head
+
+The application no longer creates tables at import time. Run migrations before
+serving a fresh database.
+
+The initial revision creates the schema inspected on 2026-12-16. For an
+existing populated database, first stop application writers, make and verify a
+SQLite backup, compare its schema with the migration, and then run:
+
+    python -m alembic stamp head
+
+Stamp records the migration revision without running the initial table
+creation. Never run `upgrade head` on an existing database before stamping it.
+
+Downgrading the initial revision drops both application tables and all their
+rows. Use downgrade only on disposable databases or verified copies.
