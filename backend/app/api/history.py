@@ -40,6 +40,7 @@ def get_history(
                 "risk_level": item.risk_level,
                 "is_suspicious": item.is_suspicious,
                 "reasons": item.reasons,
+                "ml": item.ml_result,
                 "created_at": item.created_at.isoformat(),
             }
             for item in records

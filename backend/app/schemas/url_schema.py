@@ -17,16 +17,18 @@ class URLCheckRequest(BaseModel):
 
 class URLCheckResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
+    
 
     id: int
     original_url: str
     normalized_url: str
     domain: str
-    risk_score: int
+    risk_score: float
     risk_level: str
     is_suspicious: bool
     reasons: list[dict]
     features: dict
+    ml: dict | None = None
     detection_method: str
     disclaimer: str
     created_at: str

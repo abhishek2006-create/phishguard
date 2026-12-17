@@ -1,0 +1,41 @@
+{
+  "source": "PhiUSIIL",
+  "input_file": "C:\\Users\\abhis\\Web Dev\\phishguard\\backend\\data\\raw\\PhiUSIIL_Phishing_URL_Dataset.csv",
+  "output_file": "C:\\Users\\abhis\\Web Dev\\phishguard\\backend\\data\\processed\\phiusiil_url_only.csv",
+  "original_rows": 235795,
+  "invalid_url_rows": 10,
+  "invalid_url_reasons": {
+    "URL contains embedded credentials.": 10
+  },
+  "conflicting_normalized_urls": 1,
+  "rows_removed_due_to_url_label_conflicts": 2,
+  "conflicting_url_examples": [
+    "https://www.education.gouv.fr/"
+  ],
+  "duplicate_urls_removed": 1104,
+  "prepared_rows": 234679,
+  "legitimate_records": 134849,
+  "phishing_records": 99830,
+  "unique_registered_domains": 197703,
+  "registered_domains_with_both_labels": 105,
+  "label_mapping": {
+    "original_0": "phishing",
+    "original_1": "legitimate",
+    "phishguard_0": "legitimate",
+    "phishguard_1": "phishing"
+  },
+  "domain_grouping": {
+    "method": "Public Suffix List",
+    "private_suffixes_enabled": true,
+    "mixed_label_domains_removed": false
+  },
+  "feature_strategy": "URL-only features will be extracted using PhishGuard features.py.",
+  "row_accounting": {
+    "original_rows": 235795,
+    "invalid_rows_removed": 10,
+    "conflicting_url_rows_removed": 2,
+    "duplicate_rows_removed": 1104,
+    "final_rows": 234679,
+    "accounting_verified": true
+  }
+}

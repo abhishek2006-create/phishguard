@@ -34,6 +34,7 @@ def check_url(
         is_suspicious=result["is_suspicious"],
         reasons=result["reasons"],
         features=result["features"],
+        ml_result=result.get("ml"),
     )
 
     db.add(record)

@@ -25,6 +25,7 @@ class URLCheck(Base):
     risk_level: Mapped[str] = mapped_column(String(50), nullable=False)
     reasons: Mapped[list[str]] = mapped_column(JSON,default=list, nullable=False)
     features: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
+    ml_result: Mapped[dict | None] = mapped_column(JSON, nullable=True)
     is_suspicious: Mapped[bool] = mapped_column(Boolean, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), 

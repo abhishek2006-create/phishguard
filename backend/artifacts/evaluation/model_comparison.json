@@ -1,0 +1,19 @@
+{
+  "created_at": "2026-12-17T12:20:02.495276+00:00",
+  "selection_metric": "validation_f1",
+  "selected_model": "random_forest",
+  "models": {
+    "logistic_regression": {
+      "validation_f1": 0.9918,
+      "selected_threshold": 0.4,
+      "training_samples": 140779,
+      "validation_samples": 47670
+    },
+    "random_forest": {
+      "validation_f1": 0.993,
+      "selected_threshold": 0.6,
+      "training_samples": 140779,
+      "validation_samples": 47670
+    }
+  }
+}
