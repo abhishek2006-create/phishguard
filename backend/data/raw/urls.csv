@@ -1,0 +1,4 @@
+url,label,source
+https://www.wikipedia.org,0,Tranco
+https://www.python.org,0,Tranco
+http://example-phishing-test.invalid/login,1,TestDataset
