@@ -113,7 +113,7 @@ def test_report_endpoint():
         "/api/report",
         json={
             "url": "https://example.org/login",
-            "reason": "Suspicious login page",
+            "reason": "other",
             "description": "Testing report submission.",
         },
     )
@@ -141,9 +141,15 @@ def test_database_failure_returns_safe_error_and_logs(caplog, monkeypatch):
         def add(self, record):
             pass
 
+        def query(self, model):
+            class EmptyQuery:
+                def all(self):
+                    return []
+
+            return EmptyQuery()
+
         def commit(self):
             raise SQLAlchemyError("sensitive database details")
-
     def override_get_db():
         yield FailingSession()
 
@@ -183,3 +189,260 @@ def test_cors_origin_allowlist(origin, allowed):
         assert response.status_code == 200
     else:
         assert "access-control-allow-origin" not in response.headers
+
+
+def test_create_and_list_allow_domain_rule():
+    response = client.post(
+        "/api/domain-rules",
+        json={
+            "domain": "Example.COM",
+            "rule_type": "allow",
+            "description": "Approved test domain",
+        },
+    )
+
+    assert response.status_code == 201
+
+    created = response.json()
+    assert created["domain"] == "example.com"
+    assert created["rule_type"] == "allow"
+    assert created["description"] == "Approved test domain"
+    assert "id" in created
+    assert "created_at" in created
+
+    list_response = client.get("/api/domain-rules")
+
+    assert list_response.status_code == 200
+    assert any(
+        item["id"] == created["id"]
+        for item in list_response.json()["items"]
+    )
+
+
+def test_create_block_domain_rule():
+    response = client.post(
+        "/api/domain-rules",
+        json={
+            "domain": "malicious.example",
+            "rule_type": "block",
+            "description": "Blocked test domain",
+        },
+    )
+
+    assert response.status_code == 201
+    assert response.json()["domain"] == "malicious.example"
+    assert response.json()["rule_type"] == "block"
+
+
+def test_duplicate_domain_rule_returns_conflict():
+    payload = {
+        "domain": "duplicate.example",
+        "rule_type": "allow",
+    }
+
+    first_response = client.post("/api/domain-rules", json=payload)
+    second_response = client.post(
+        "/api/domain-rules",
+        json={
+            "domain": "DUPLICATE.EXAMPLE",
+            "rule_type": "block",
+        },
+    )
+
+    assert first_response.status_code == 201
+    assert second_response.status_code == 409
+
+
+@pytest.mark.parametrize(
+    "domain",
+    [
+        "https://example.com",
+        "example.com/login",
+        "example.com:8080",
+        "user@example.com",
+        "192.0.2.10",
+        "bad_host.example",
+    ],
+)
+def test_invalid_domain_rules_are_rejected(domain):
+    response = client.post(
+        "/api/domain-rules",
+        json={
+            "domain": domain,
+            "rule_type": "allow",
+        },
+    )
+
+    assert response.status_code == 422
+
+
+def test_delete_domain_rule():
+    create_response = client.post(
+        "/api/domain-rules",
+        json={
+            "domain": "delete-test.example",
+            "rule_type": "block",
+        },
+    )
+
+    assert create_response.status_code == 201
+    rule_id = create_response.json()["id"]
+
+    delete_response = client.delete(
+        f"/api/domain-rules/{rule_id}"
+    )
+
+    assert delete_response.status_code == 200
+    assert delete_response.json()["id"] == rule_id
+
+    list_response = client.get("/api/domain-rules")
+
+    assert all(
+        item["id"] != rule_id
+        for item in list_response.json()["items"]
+    )
+
+
+def test_delete_nonexistent_domain_rule_returns_404():
+    response = client.delete("/api/domain-rules/999999")
+
+    assert response.status_code == 404
+
+
+
+def test_allow_rule_overrides_scan_assessment_and_is_saved():
+    rule_response = client.post(
+        "/api/domain-rules",
+        json={
+            "domain": "policy-allow-test.com",
+            "rule_type": "allow",
+            "description": "Policy integration test",
+        },
+    )
+    assert rule_response.status_code == 201
+
+    scan_response = client.post(
+        "/api/check-url",
+        json={"url": "https://www.policy-allow-test.com/login"},
+    )
+
+    assert scan_response.status_code == 200
+
+    result = scan_response.json()
+
+    assert result["policy_action"] == "allow"
+    assert result["domain_override"]["domain"] == "policy-allow-test.com"
+
+    history_response = client.get("/api/history")
+
+    assert history_response.status_code == 200
+
+    saved_scan = next(
+        item for item in history_response.json()["items"]
+        if item["id"] == result["id"]
+    )
+
+    assert saved_scan["policy_action"] == "allow"
+    assert saved_scan["domain_override"]["domain"] == "policy-allow-test.com"
+
+
+def test_block_rule_applies_to_domain():
+    rule_response = client.post(
+        "/api/domain-rules",
+        json={
+            "domain": "policy-block-test.com",
+            "rule_type": "block",
+            "description": "Policy integration test",
+        },
+    )
+    assert rule_response.status_code == 201
+
+    scan_response = client.post(
+        "/api/check-url",
+        json={"url": "https://policy-block-test.com/login"},
+    )
+
+    assert scan_response.status_code == 200
+
+    result = scan_response.json()
+
+    assert result["policy_action"] == "block"
+    assert result["domain_override"]["rule_type"] == "block"
+
+
+def test_more_specific_domain_rule_takes_precedence():
+    parent_response = client.post(
+        "/api/domain-rules",
+        json={
+            "domain": "policy-specific-test.com",
+            "rule_type": "allow",
+        },
+    )
+    assert parent_response.status_code == 201
+
+    child_response = client.post(
+        "/api/domain-rules",
+        json={
+            "domain": "evil.policy-specific-test.com",
+            "rule_type": "block",
+        },
+    )
+    assert child_response.status_code == 201
+
+    scan_response = client.post(
+        "/api/check-url",
+        json={
+            "url": "https://evil.policy-specific-test.com/login",
+        },
+    )
+
+    assert scan_response.status_code == 200
+
+    result = scan_response.json()
+
+    assert result["policy_action"] == "block"
+    assert (
+        result["domain_override"]["domain"]
+        == "evil.policy-specific-test.com"
+    )
+
+
+def test_domain_rule_does_not_match_similar_hostname():
+    rule_response = client.post(
+        "/api/domain-rules",
+        json={
+            "domain": "policy-boundary-test.com",
+            "rule_type": "allow",
+        },
+    )
+    assert rule_response.status_code == 201
+
+    scan_response = client.post(
+        "/api/check-url",
+        json={
+            "url": "https://notpolicy-boundary-test.com/login",
+        },
+    )
+
+    assert scan_response.status_code == 200
+
+    result = scan_response.json()
+
+    assert result["policy_action"] == "assess"
+    assert result["domain_override"] is None
+
+
+def test_scan_without_domain_rule_uses_assess_policy():
+    scan_response = client.post(
+        "/api/check-url",
+        json={
+            "url": "https://no-policy-rule-test.com/",
+        },
+    )
+
+    assert scan_response.status_code == 200
+
+    result = scan_response.json()
+
+    assert result["policy_action"] == "assess"
+    assert result["domain_override"] is None

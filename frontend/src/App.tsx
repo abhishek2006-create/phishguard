@@ -2,10 +2,20 @@ import { type FormEvent, useCallback, useEffect, useState } from "react";
 import {
   getHistory,
   getStats,
+  getReports,
+  getDomainRules,
+  createDomainRule,
+  deleteDomainRule,
   scanUrl,
+  submitReport,
+  updateReportStatus,
   type DashboardStats,
   type HistoryItem,
   type ScanResult,
+  type URLReport,
+  type ReportReason,
+  type DomainRule,
+  type DomainRuleType,
 } from "./services/api";
 import "./App.css";
 
@@ -27,14 +37,31 @@ function App() {
   const [pageLoading, setPageLoading] = useState(true);
   const [error, setError] = useState("");
   const [refreshError, setRefreshError] = useState("");
+  const [reports, setReports] = useState<URLReport[]>([]);
+  const [reportReason, setReportReason] =
+    useState<ReportReason>("false_positive");
+  const [reportDescription, setReportDescription] = useState("");
+  const [reportLoading, setReportLoading] = useState(false);
+  const [reportMessage, setReportMessage] = useState("");
+  const [reportError, setReportError] = useState("");
+  const [domainRules, setDomainRules] = useState<DomainRule[]>([]);
+  const [ruleDomain, setRuleDomain] = useState("");
+  const [ruleType, setRuleType] = useState<DomainRuleType>("block");
+  const [ruleDescription, setRuleDescription] = useState("");
+  const [ruleLoading, setRuleLoading] = useState(false);
+  const [ruleError, setRuleError] = useState("");
+  const [ruleMessage, setRuleMessage] = useState("");
 
   const refreshDashboard = useCallback(async () => {
     setRefreshError("");
 
-    const [historyResult, statsResult] = await Promise.allSettled([
-      getHistory(10),
-      getStats(),
-    ]);
+    const [historyResult, statsResult, reportsResult, rulesResult] =
+      await Promise.allSettled([
+        getHistory(10),
+        getStats(),
+        getReports(),
+        getDomainRules(),
+      ]);
 
     const errors: string[] = [];
 
@@ -50,6 +77,33 @@ function App() {
       errors.push("Could not load dashboard statistics.");
     }
 
+    if (reportsResult.status === "fulfilled") {
+      setReports(reportsResult.value.items);
+    } else {
+      errors.push("Could not load submitted reports.");
+    }
+
+    if (rulesResult.status === "fulfilled") {
+      setDomainRules(rulesResult.value.items);
+    } else {
+      console.error("Failed to load domain rules:", rulesResult.reason);
+    }
+
+    if (rulesResult.status === "fulfilled") {
+      setDomainRules(rulesResult.value.items);
+    } else {
+      setRefreshError((previous) =>
+        previous
+          ? `${previous} Domain rules are unavailable.`
+          : "Could not load domain rules.",
+      );
+    }
+    if (rulesResult.status === "fulfilled") {
+      setDomainRules(rulesResult.value.items);
+    } else {
+      errors.push("Could not load domain rules.");
+    }
+
     if (errors.length > 0) {
       setRefreshError(errors.join(" "));
     }
@@ -59,11 +113,18 @@ function App() {
     let active = true;
 
     async function loadDashboard() {
-      const [historyResult, statsResult] = await Promise.allSettled([
-        getHistory(10),
-        getStats(),
-      ]);
-
+      const [historyResult, statsResult, reportsResult, rulesResult] =
+        await Promise.allSettled([
+          getHistory(10),
+          getStats(),
+          getReports(),
+          getDomainRules(),
+        ]);
+      if (rulesResult.status === "fulfilled") {
+        setDomainRules(rulesResult.value.items);
+      } else {
+        console.error("Failed to load domain rules:", rulesResult.reason);
+      }
       if (!active) return;
 
       if (historyResult.status === "fulfilled") {
@@ -81,7 +142,15 @@ function App() {
             : "Could not load dashboard statistics.",
         );
       }
-
+      if (reportsResult.status === "fulfilled") {
+        setReports(reportsResult.value.items);
+      } else {
+        setRefreshError((previous) =>
+          previous
+            ? `${previous} Submitted reports are unavailable.`
+            : "Could not load submitted reports.",
+        );
+      }
       setPageLoading(false);
     }
 
@@ -119,6 +188,116 @@ function App() {
     }
   }
 
+  async function handleReportSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (!result) {
+      setReportError("Scan a URL before submitting a report.");
+      return;
+    }
+
+    setReportLoading(true);
+    setReportError("");
+    setReportMessage("");
+
+    try {
+      await submitReport({
+        url: result.normalized_url,
+        reason: reportReason,
+        description: reportDescription.trim() || undefined,
+      });
+
+      setReportMessage("Your report was submitted successfully.");
+      setReportDescription("");
+      setReportReason("false_positive");
+
+      const reportsResult = await getReports();
+      setReports(reportsResult.items);
+    } catch (err) {
+      setReportError(
+        err instanceof Error ? err.message : "Could not submit your report.",
+      );
+    } finally {
+      setReportLoading(false);
+    }
+  }
+
+  async function handleModeration(
+    reportId: number,
+    status: "reviewed" | "rejected",
+  ) {
+    try {
+      setReportError("");
+
+      const updatedReport = await updateReportStatus(reportId, status);
+
+      setReports((previous) =>
+        previous.map((report) =>
+          report.id === reportId ? updatedReport : report,
+        ),
+      );
+    } catch (err) {
+      setReportError(
+        err instanceof Error ? err.message : "Could not update report status.",
+      );
+    }
+  }
+
+  async function handleDomainRuleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    const domain = ruleDomain.trim().toLowerCase();
+
+    if (!domain) {
+      setRuleError("Enter a domain.");
+      return;
+    }
+
+    setRuleLoading(true);
+    setRuleError("");
+    setRuleMessage("");
+
+    try {
+      await createDomainRule({
+        domain,
+        rule_type: ruleType,
+        description: ruleDescription.trim() || undefined,
+      });
+
+      setRuleDomain("");
+      setRuleDescription("");
+      setRuleMessage(`Domain successfully added to the ${ruleType} list.`);
+
+      const response = await getDomainRules();
+      setDomainRules(response.items);
+    } catch (err) {
+      setRuleError(
+        err instanceof Error ? err.message : "Could not create domain rule.",
+      );
+    } finally {
+      setRuleLoading(false);
+    }
+  }
+
+  async function handleDeleteDomainRule(ruleId: number) {
+    setRuleError("");
+    setRuleMessage("");
+
+    try {
+      await deleteDomainRule(ruleId);
+
+      setDomainRules((previous) =>
+        previous.filter((rule) => rule.id !== ruleId),
+      );
+
+      setRuleMessage("Domain rule deleted successfully.");
+    } catch (err) {
+      setRuleError(
+        err instanceof Error ? err.message : "Could not delete domain rule.",
+      );
+    }
+  }
+
   const prediction = result?.ml?.prediction?.toLowerCase();
   const isPhishing = prediction === "phishing";
   const mlAvailable = result?.ml?.status === "available";
@@ -144,6 +323,12 @@ function App() {
         </a>
         <a className="nav-link" href="#history">
           <span>◷</span> Scan History
+        </a>
+        <a className="nav-link" href="#reports">
+          <span>!</span> Reports
+        </a>
+        <a className="nav-link" href="#domain-rules">
+          <span>⚙</span> Domain Rules
         </a>
 
         <div className="sidebar-bottom">
@@ -175,8 +360,8 @@ function App() {
             <span className="eyebrow">THREAT DETECTION DASHBOARD</span>
             <h2>Protect your digital space.</h2>
             <p>
-              Analyze suspicious URLs using machine learning and
-              rule-based security signals.
+              Analyze suspicious URLs using machine learning and rule-based
+              security signals.
             </p>
           </div>
           <div className="welcome-shield">⬡</div>
@@ -365,6 +550,66 @@ function App() {
               </div>
 
               <p className="disclaimer">{result.disclaimer}</p>
+              <div className="report-form-section">
+                <h4>Report an incorrect result</h4>
+                <p>
+                  Help improve PhishGuard by reporting a potentially incorrect
+                  classification.
+                </p>
+
+                <form onSubmit={handleReportSubmit}>
+                  <label htmlFor="report-reason">Report reason</label>
+
+                  <select
+                    id="report-reason"
+                    value={reportReason}
+                    onChange={(event) =>
+                      setReportReason(event.target.value as ReportReason)
+                    }
+                    disabled={reportLoading}
+                  >
+                    <option value="false_positive">
+                      False positive — legitimate URL flagged
+                    </option>
+                    <option value="false_negative">
+                      False negative — suspicious URL marked legitimate
+                    </option>
+                    <option value="other">Other issue</option>
+                  </select>
+
+                  <label htmlFor="report-description">
+                    Additional details (optional)
+                  </label>
+
+                  <textarea
+                    id="report-description"
+                    rows={3}
+                    maxLength={1000}
+                    placeholder="Explain why you think this result is incorrect..."
+                    value={reportDescription}
+                    onChange={(event) =>
+                      setReportDescription(event.target.value)
+                    }
+                    disabled={reportLoading}
+                  />
+
+                  <button type="submit" disabled={reportLoading}>
+                    {reportLoading ? "Submitting..." : "Submit report"}
+                  </button>
+                </form>
+
+                {reportMessage && (
+                  <div className="notice success-notice" role="status">
+                    {reportMessage}
+                  </div>
+                )}
+
+                {reportError && (
+                  <div className="notice error-notice" role="alert">
+                    {reportError}
+                  </div>
+                )}
+              </div>
             </div>
           )}
         </section>
@@ -423,14 +668,248 @@ function App() {
                           <span className="muted">Not available</span>
                         )}
                       </td>
-                      <td>
-                        {percentage(item.ml?.phishing_probability)}
-                      </td>
-                      <td>
-                        {item.risk_score.toFixed(0)} / 100
-                      </td>
+                      <td>{percentage(item.ml?.phishing_probability)}</td>
+                      <td>{item.risk_score.toFixed(0)} / 100</td>
                       <td className="date-cell">
                         {formatDate(item.created_at)}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+
+        <section className="domain-rules-section panel" id="domain-rules">
+          <div className="section-heading">
+            <div>
+              <span className="eyebrow">ADMINISTRATION</span>
+              <h2>Domain allowlist &amp; blocklist</h2>
+              <p>
+                Manage domains that should always be allowed or blocked by the
+                administrator.
+              </p>
+            </div>
+          </div>
+
+          <form className="scanner-form" onSubmit={handleDomainRuleSubmit}>
+            <label htmlFor="rule-domain">Domain name</label>
+            <input
+              id="rule-domain"
+              type="text"
+              placeholder="example.com"
+              value={ruleDomain}
+              onChange={(event) => setRuleDomain(event.target.value)}
+              disabled={ruleLoading}
+              required
+            />
+
+            <label htmlFor="rule-type">Policy action</label>
+            <select
+              id="rule-type"
+              value={ruleType}
+              onChange={(event) =>
+                setRuleType(event.target.value as DomainRuleType)
+              }
+              disabled={ruleLoading}
+            >
+              <option value="allow">Allowlist — Always allow</option>
+              <option value="block">Blocklist — Block navigation</option>
+            </select>
+
+            <label htmlFor="rule-description">Description (optional)</label>
+            <textarea
+              id="rule-description"
+              rows={2}
+              maxLength={1000}
+              placeholder="Why is this domain being allowed or blocked?"
+              value={ruleDescription}
+              onChange={(event) => setRuleDescription(event.target.value)}
+              disabled={ruleLoading}
+            />
+
+            <button type="submit" disabled={ruleLoading}>
+              {ruleLoading ? "Saving rule..." : "Add domain rule"}
+            </button>
+          </form>
+
+          {ruleMessage && (
+            <div className="notice success-notice" role="status">
+              {ruleMessage}
+            </div>
+          )}
+
+          {ruleError && (
+            <div className="notice error-notice" role="alert">
+              {ruleError}
+            </div>
+          )}
+
+          <div className="section-heading">
+            <div>
+              <h3>Configured domain rules</h3>
+              <p>{domainRules.length} rule(s) configured</p>
+            </div>
+
+            <button
+              type="button"
+              className="secondary-button"
+              onClick={async () => {
+                try {
+                  const response = await getDomainRules();
+                  setDomainRules(response.items);
+                  setRuleError("");
+                } catch (err) {
+                  setRuleError(
+                    err instanceof Error
+                      ? err.message
+                      : "Could not refresh domain rules.",
+                  );
+                }
+              }}
+            >
+              Refresh rules
+            </button>
+          </div>
+
+          {domainRules.length === 0 ? (
+            <p className="empty-message">
+              No administrator domain rules configured.
+            </p>
+          ) : (
+            <div className="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Domain</th>
+                    <th>Policy</th>
+                    <th>Description</th>
+                    <th>Created</th>
+                    <th>Action</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {domainRules.map((rule) => (
+                    <tr key={rule.id}>
+                      <td>
+                        <strong>{rule.domain}</strong>
+                      </td>
+
+                      <td>
+                        <span
+                          className={`table-badge ${
+                            rule.rule_type === "block" ? "danger" : "safe"
+                          }`}
+                        >
+                          {rule.rule_type.toUpperCase()}
+                        </span>
+                      </td>
+
+                      <td>{rule.description || "No description"}</td>
+
+                      <td className="date-cell">
+                        {formatDate(rule.created_at)}
+                      </td>
+
+                      <td>
+                        <button
+                          type="button"
+                          className="reject-button"
+                          disabled={ruleLoading}
+                          onClick={() => handleDeleteDomainRule(rule.id)}
+                        >
+                          Delete
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+
+        <section className="reports-section panel" id="reports">
+          <div className="section-heading history-heading">
+            <div>
+              <span className="eyebrow">USER FEEDBACK</span>
+              <h2>Submitted reports</h2>
+              <p>Review reported URL classification issues.</p>
+            </div>
+
+            <button
+              className="secondary-button"
+              onClick={refreshDashboard}
+              type="button"
+            >
+              Refresh reports
+            </button>
+          </div>
+
+          {reports.length === 0 ? (
+            <p className="empty-message">No reports submitted yet.</p>
+          ) : (
+            <div className="table-wrapper">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Report ID</th>
+                    <th>Reported URL</th>
+                    <th>Reason</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Submitted</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+
+                <tbody>
+                  {reports.map((report) => (
+                    <tr key={report.id}>
+                      <td>#{report.id}</td>
+
+                      <td className="report-url">{report.url}</td>
+
+                      <td>{report.reason.replaceAll("_", " ")}</td>
+
+                      <td>{report.description || "No details provided"}</td>
+
+                      <td>
+                        <span className="table-badge neutral">
+                          {report.status}
+                        </span>
+                      </td>
+
+                      <td className="date-cell">
+                        {formatDate(report.created_at)}
+                      </td>
+                      <td>
+                        {report.status === "pending" ? (
+                          <div className="report-actions">
+                            <button
+                              type="button"
+                              onClick={() =>
+                                handleModeration(report.id, "reviewed")
+                              }
+                            >
+                              Review
+                            </button>
+
+                            <button
+                              type="button"
+                              className="reject-button"
+                              onClick={() =>
+                                handleModeration(report.id, "rejected")
+                              }
+                            >
+                              Reject
+                            </button>
+                          </div>
+                        ) : (
+                          <span className="muted">Completed</span>
+                        )}
                       </td>
                     </tr>
                   ))}

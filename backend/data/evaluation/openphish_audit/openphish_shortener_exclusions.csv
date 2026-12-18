@@ -1,0 +1,3 @@
+﻿url,proposed_label,source,evidence_url,snapshot_date,hostname,registered_domain,verification_status,verification_note
+https://is.gd/XiFZfd,1,OpenPhish Community Feed,https://raw.githubusercontent.com/openphish/public_feed/refs/heads/main/feed.txt,2026-12-18,is.gd,is.gd,excluded_shortener_unresolved_destination,Shortener destination not independently verified. Excluded from URL-only training.
+https://tinyurl.com/xcvbvcxa,1,OpenPhish Community Feed,https://raw.githubusercontent.com/openphish/public_feed/refs/heads/main/feed.txt,2026-12-18,tinyurl.com,tinyurl.com,excluded_shortener_unresolved_destination,Shortener destination not independently verified. Excluded from URL-only training.

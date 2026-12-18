@@ -1,0 +1,16 @@
+url,actual_label,predicted_label,actual_class,predicted_class,phishing_probability,threshold,algorithm,model_version,is_false_positive,is_false_negative,source,verification_note
+https://github.com/,0,1,legitimate,phishing,0.967762,0.6,random_forest,1.0.0,True,False,official_site,Verify official GitHub homepage
+https://github.com/dashboard,0,1,legitimate,phishing,0.976478,0.6,random_forest,1.0.0,True,False,official_site,Verify GitHub dashboard
+https://github.com/features,0,1,legitimate,phishing,0.979849,0.6,random_forest,1.0.0,True,False,official_site,Verify GitHub features page
+https://github.com/login,0,1,legitimate,phishing,0.975333,0.6,random_forest,1.0.0,True,False,official_site,Verify GitHub login page
+https://www.github.com/,0,0,legitimate,legitimate,0.063752,0.6,random_forest,1.0.0,False,False,official_site,Verify www GitHub homepage
+https://www.wikipedia.org/,0,0,legitimate,legitimate,0.025574,0.6,random_forest,1.0.0,False,False,official_site,Verify Wikipedia homepage
+https://en.wikipedia.org/wiki/Main_Page,0,1,legitimate,phishing,0.818636,0.6,random_forest,1.0.0,True,False,official_site,Verify Wikipedia article index
+https://www.python.org/,0,0,legitimate,legitimate,0.035298,0.6,random_forest,1.0.0,False,False,official_site,Verify Python homepage
+https://www.python.org/downloads/,0,1,legitimate,phishing,0.750403,0.6,random_forest,1.0.0,True,False,official_site,Verify Python downloads page
+https://docs.python.org/3/,0,1,legitimate,phishing,0.646735,0.6,random_forest,1.0.0,True,False,official_site,Verify Python documentation
+https://www.mozilla.org/,0,0,legitimate,legitimate,0.023904,0.6,random_forest,1.0.0,False,False,official_site,Verify Mozilla homepage
+https://developer.mozilla.org/en-US/docs/Web,0,1,legitimate,phishing,0.882657,0.6,random_forest,1.0.0,True,False,official_site,Verify MDN documentation
+https://www.microsoft.com/,0,0,legitimate,legitimate,0.344364,0.6,random_forest,1.0.0,False,False,official_site,Verify Microsoft homepage
+https://support.google.com/,0,0,legitimate,legitimate,0.596042,0.6,random_forest,1.0.0,False,False,official_site,Verify Google support homepage
+https://www.apple.com/,0,0,legitimate,legitimate,0.278738,0.6,random_forest,1.0.0,False,False,official_site,Verify Apple homepage

@@ -1,0 +1,79 @@
+{
+  "threshold": 0.34,
+  "accuracy": 0.9911270686310925,
+  "precision": 0.9958280598134346,
+  "recall": 0.9842019921241603,
+  "f1": 0.9899808937974742,
+  "roc_auc": 0.9947851660541724,
+  "pr_auc": 0.9964562293508136,
+  "confusion_matrix": [
+    [
+      26788,
+      89
+    ],
+    [
+      341,
+      21244
+    ]
+  ],
+  "confusion_matrix_labels": {
+    "rows": [
+      "actual_legitimate",
+      "actual_phishing"
+    ],
+    "columns": [
+      "predicted_legitimate",
+      "predicted_phishing"
+    ]
+  },
+  "true_negatives": 26788,
+  "false_positives": 89,
+  "false_negatives": 341,
+  "true_positives": 21244,
+  "classification_report": {
+    "legitimate": {
+      "precision": 0.9874304250064506,
+      "recall": 0.9966886185214123,
+      "f1-score": 0.9920379217124023,
+      "support": 26877.0
+    },
+    "phishing": {
+      "precision": 0.9958280598134346,
+      "recall": 0.9842019921241603,
+      "f1-score": 0.9899808937974742,
+      "support": 21585.0
+    },
+    "accuracy": 0.9911270686310925,
+    "macro avg": {
+      "precision": 0.9916292424099427,
+      "recall": 0.9904453053227863,
+      "f1-score": 0.9910094077549383,
+      "support": 48462.0
+    },
+    "weighted avg": {
+      "precision": 0.9911707359162099,
+      "recall": 0.9911270686310925,
+      "f1-score": 0.991121720409449,
+      "support": 48462.0
+    }
+  },
+  "test_samples": 48462,
+  "actual_legitimate": 26877,
+  "actual_phishing": 21585,
+  "false_positive_rate": 0.00331138147858764,
+  "test_confusion_matrix": {
+    "tn": 26788,
+    "fp": 89,
+    "fn": 341,
+    "tp": 21244
+  },
+  "selected_model": "logistic_regression",
+  "selected_threshold": 0.34,
+  "test_domain_groups": 39533,
+  "training_domain_groups": 118596,
+  "validation_domain_groups": 39533,
+  "fpr_constraint": 0.01,
+  "validation_fpr_constraint_met": true,
+  "experiment": "PhishGuard model v2 candidate",
+  "production_model_modified": false
+}

@@ -1,0 +1,35 @@
+﻿
+{
+  "manifest_version": 3,
+  "name": "PhishGuard - Phishing Protection",
+  "version": "1.1.0",
+  "description": "Automatically scans websites for phishing using the PhishGuard ML security API.",
+  "permissions": [
+    "activeTab",
+    "webNavigation"
+  ],
+  "host_permissions": [
+    "http://127.0.0.1:8000/*",
+    "http://*/*",
+    "https://*/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "PhishGuard automatic website protection"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "http://*/*",
+        "https://*/*"
+      ],
+      "js": [
+        "content.js"
+      ],
+      "run_at": "document_start"
+    }
+  ]
+}

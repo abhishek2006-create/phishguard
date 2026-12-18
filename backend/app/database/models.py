@@ -9,6 +9,7 @@ from sqlalchemy import (
     Float,
     JSON,
     Text,
+    UniqueConstraint,
 ) 
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -26,11 +27,52 @@ class URLCheck(Base):
     reasons: Mapped[list[str]] = mapped_column(JSON,default=list, nullable=False)
     features: Mapped[dict] = mapped_column(JSON, default=dict, nullable=False)
     ml_result: Mapped[dict | None] = mapped_column(JSON, nullable=True)
+    domain_override: Mapped[dict | None] = mapped_column(
+        JSON,
+        nullable=True,
+    )
+
+    policy_action: Mapped[str] = mapped_column(
+        String(20),
+        default="assess",
+        server_default="assess",
+        nullable=False,
+    )
     is_suspicious: Mapped[bool] = mapped_column(Boolean, nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), 
         default=lambda:datetime.now(timezone.utc),
         nullable=False
+    )
+
+class DomainRule(Base):
+    __tablename__ = "domain_rules"
+
+    __table_args__ = (
+        UniqueConstraint("domain", name="uq_domain_rules_domain"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+
+    domain: Mapped[str] = mapped_column(
+        String(255),
+        nullable=False,
+    )
+
+    rule_type: Mapped[str] = mapped_column(
+        String(10),
+        nullable=False,
+    )
+
+    description: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+    )
+
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True),
+        default=lambda: datetime.now(timezone.utc),
+        nullable=False,
     )
 
 class URLReport(Base):

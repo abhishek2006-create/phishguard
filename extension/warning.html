@@ -1,0 +1,63 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhishGuard Security Warning</title>
+  <link rel="stylesheet" href="warning.css">
+</head>
+<body>
+  <main class="warning-card">
+    <div class="shield">!</div>
+
+    <p class="eyebrow">PHISHGUARD SECURITY CENTER</p>
+    <h1 id="heading">Potentially dangerous website</h1>
+
+    <p id="description">
+      PhishGuard detected a potential security risk.
+    </p>
+
+    <section class="details">
+      <span>DESTINATION URL</span>
+      <p id="destination"></p>
+
+      <div class="metrics">
+        <div>
+          <span>ML VERDICT</span>
+          <strong id="verdict">Unknown</strong>
+        </div>
+
+        <div>
+          <span>PHISHING PROBABILITY</span>
+          <strong id="probability">N/A</strong>
+        </div>
+
+        <div>
+          <span>RULE-BASED RISK</span>
+          <strong id="risk">N/A</strong>
+        </div>
+      </div>
+
+      <h2>Detection reasons</h2>
+      <ul id="reasons"></ul>
+    </section>
+
+    <div class="actions">
+      <button id="backButton" class="safe-button">
+        Return to safety
+      </button>
+
+      <button id="continueButton" class="danger-button">
+        Continue anyway
+      </button>
+    </div>
+
+    <p class="disclaimer">
+      PhishGuard predictions are estimates. Continuing may expose you
+      to phishing, credential theft or other security risks.
+    </p>
+  </main>
+
+  <script src="warning.js"></script>
+</body>
+</html>

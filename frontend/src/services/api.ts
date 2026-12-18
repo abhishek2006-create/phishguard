@@ -111,3 +111,101 @@ export function getHistory(
 export function getStats(): Promise<DashboardStats> {
   return request<DashboardStats>("/stats");
 }
+export type ReportReason =
+  | "false_positive"
+  | "false_negative"
+  | "other";
+
+export interface URLReportRequest {
+  url: string;
+  reason: ReportReason;
+  description?: string;
+}
+
+export interface URLReport {
+  id: number;
+  url: string;
+  reason: ReportReason;
+  description: string | null;
+  status: string;
+  created_at: string;
+}
+
+export interface URLReportsResponse {
+  items: URLReport[];
+}
+
+export function submitReport(
+  data: URLReportRequest,
+): Promise<URLReport> {
+  return request<URLReport>("/report", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
+}
+
+export function getReports(): Promise<URLReportsResponse> {
+  return request<URLReportsResponse>("/reports");
+}
+
+export type ReportStatus = "pending" | "reviewed" | "rejected";
+
+export function updateReportStatus(
+  reportId: number,
+  status: "reviewed" | "rejected",
+): Promise<URLReport> {
+  return request<URLReport>(`/reports/${reportId}/status`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify({ status }),
+  });
+}
+
+
+export type DomainRuleType = "allow" | "block";
+
+export interface DomainRule {
+  id: number;
+  domain: string;
+  rule_type: DomainRuleType;
+  description: string | null;
+  created_at: string;
+}
+
+export interface DomainRulesResponse {
+  items: DomainRule[];
+}
+
+export interface DomainRuleRequest {
+  domain: string;
+  rule_type: DomainRuleType;
+  description?: string;
+}
+
+export function getDomainRules(): Promise<DomainRulesResponse> {
+  return request<DomainRulesResponse>("/domain-rules");
+}
+
+export function createDomainRule(
+  data: DomainRuleRequest,
+): Promise<DomainRule> {
+  return request<DomainRule>("/domain-rules", {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+    },
+    body: JSON.stringify(data),
+  });
+}
+
+export function deleteDomainRule(ruleId: number): Promise<{ message: string; id: number }> {
+  return request<{ message: string; id: number }>(
+    `/domain-rules/${ruleId}`,
+    { method: "DELETE" },
+  );
+}

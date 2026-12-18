@@ -1,41 +1,61 @@
-# PhishGuard — AI-Powered Phishing URL Detection System
+# PhishGuard – AI-Powered Phishing URL Detection
 
-PhishGuard is a phishing URL detection platform that analyzes website URLs using a combination of **Machine Learning and rule-based security analysis**.
+PhishGuard is an AI-powered phishing URL detection system designed to identify potentially malicious websites before users interact with them.
 
-It uses a trained Random Forest classifier to estimate the probability that a URL is associated with phishing, while a separate rule-based engine identifies suspicious URL characteristics.
-
-The project includes a FastAPI backend, SQLite database, trained ML model, and React dashboard.
-
----
+It combines machine-learning-based URL classification, a FastAPI backend, a React + TypeScript administration dashboard, and a Chrome browser extension to help users detect suspicious links and manage domain security policies.
 
 ## Features
 
-- **URL scanning:** Submit a website URL for phishing analysis.
-- **Machine Learning detection:** Uses a trained Random Forest classifier.
-- **Phishing probability:** Displays the model's estimated phishing probability.
-- **Rule-based analysis:** Calculates a separate risk score from URL characteristics.
-- **Hybrid detection:** Combines ML predictions with rule-based analysis.
-- **Scan history:** Stores and retrieves previous URL scans.
-- **Dashboard statistics:** Displays total scans, suspicious scans, and risk-level statistics.
-- **ML prediction persistence:** Saves ML results in the SQLite database.
-- **API documentation:** Interactive API documentation through Swagger UI.
+### 1. Machine Learning Detection
+- URL-based phishing classification.
+- Random Forest classification model.
+- Feature extraction from URL characteristics.
+- Phishing probability and configurable decision threshold.
+- Risk assessment and detection explanations.
+- Model prediction history.
+
+### 2. FastAPI Backend
+- REST API for URL scanning.
+- URL validation and normalization.
+- Machine learning and rule-based detection.
+- Scan history and statistics.
+- User-submitted URL reports.
+- Administrator-managed domain allowlists and blocklists.
+- Persistent database storage.
+
+### 3. Chrome Browser Extension
+- Chrome Manifest V3 extension.
+- Automatic website navigation scanning.
+- Link-click scanning.
+- Suspicious URL warning page.
+- Phishing probability and detection reasons.
+- Return to Safety functionality.
+- Administrator allow/block policy enforcement.
+- Extension status indicators.
+
+### 4. Administration Dashboard
+- Overview of URL scanning activity.
+- URL scanner.
+- Risk assessment and detection explanations.
+- Scan history.
+- Statistics.
+- Suspicious URL report management.
+- Domain allowlist and blocklist management.
 
 ## Technology Stack
 
 | Component | Technology |
 |---|---|
 | Backend | Python, FastAPI |
-| Machine Learning | Scikit-learn, Random Forest |
-| ML artifact | Joblib |
-| Data processing | NumPy, Pandas |
-| Database | SQLite |
-| ORM | SQLAlchemy |
-| Database migrations | Alembic |
-| Frontend | React 19, TypeScript |
-| Frontend tooling | Vite |
-| Styling | CSS |
-
----
+| Machine Learning | Scikit-learn |
+| Model | Random Forest |
+| Data Processing | Pandas, NumPy |
+| Database | SQLite, SQLAlchemy |
+| Frontend | React, TypeScript |
+| Frontend Build Tool | Vite |
+| Browser Extension | Chrome Manifest V3 |
+| Testing | Pytest |
+| API Server | Uvicorn |
 
 ## Project Structure
 
@@ -49,88 +69,66 @@ phishguard/
 │   │   ├── database/
 │   │   ├── ml/
 │   │   ├── schemas/
-│   │   ├── config.py
 │   │   └── main.py
 │   │
 │   ├── artifacts/
-│   │   ├── models/
-│   │   │   └── phishguard_model.joblib
-│   │   └── evaluation/
+│   │   └── models/
 │   │
 │   ├── data/
 │   │   ├── raw/
-│   │   └── processed/
-│   │
-│   ├── migrations/
-│   │   └── versions/
+│   │   ├── processed/
+│   │   └── evaluation/
 │   │
 │   ├── tests/
-│   ├── backups/
-│   ├── requirements.txt
-│   ├── alembic.ini
-│   └── phishguard.db
+│   ├── alembic/
+│   └── requirements.txt
 │
 ├── frontend/
 │   ├── src/
-│   │   ├── assets/
-│   │   ├── services/
 │   │   ├── App.tsx
 │   │   ├── App.css
-│   │   ├── index.css
-│   │   └── main.tsx
-│   │
-│   ├── package.json
-│   └── vite.config.ts
+│   │   └── services/
+│   └── package.json
+│
+├── extension/
+│   ├── manifest.json
+│   ├── background.js
+│   ├── content.js
+│   ├── popup.html
+│   ├── popup.js
+│   ├── popup.css
+│   ├── warning.html
+│   ├── warning.js
+│   └── warning.css
 │
 └── README.md
 ```
 
-*Note: `phishguard.db` is generated locally when the database migrations are run. The database file is not required to be committed to Git.*
+## Prerequisites
 
----
+Install the following before running the project:
 
-# Installation and Setup
-
-## 1. Prerequisites
-
-Install the following software:
-
-- Python 3.11 or a compatible newer version supported by the dependencies.
+- Python 3.11 or later (use a version supported by the project's dependencies).
 - Node.js and npm.
+- Google Chrome or another compatible Chromium browser.
 - Git.
-- PowerShell.
-- A code editor such as Visual Studio Code.
 
-Verify the installations:
+## Installation and Setup
 
-```powershell
-python --version
-node --version
-npm --version
-git --version
-```
-
-## 2. Clone the repository
+### 1. Clone the repository
 
 ```powershell
 git clone https://github.com/abhishek2006-create/phishguard.git
-```
-
-Navigate into the project:
-
-```powershell
 cd phishguard
 ```
 
-## 3. Backend setup
-
-Open PowerShell and navigate to the backend directory:
+### 2. Set up the backend
 
 ```powershell
 cd backend
 ```
 
-### Create a virtual environment
+Create a virtual environment:
 
 ```powershell
 python -m venv .venv
@@ -142,340 +140,169 @@ Activate it:
 .\.venv\Scripts\Activate.ps1
 ```
 
-If PowerShell blocks activation, use this command for the current terminal session:
+Install dependencies:
 
 ```powershell
-Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+python -m pip install -r requirements.txt
 ```
 
-Then activate again:
+Run the backend:
 
 ```powershell
-.\.venv\Scripts\Activate.ps1
+python -m uvicorn app.main:app --reload
 ```
 
-### Install Python dependencies
+Backend address:
+
+`http://127.0.0.1:8000`
+
+Interactive API documentation:
+
+`http://127.0.0.1:8000/docs`
+
+### 3. Set up the frontend
+
+Open another PowerShell terminal:
 
 ```powershell
-python -m pip install --upgrade pip
+cd "C:\Users\abhis\Web Dev\phishguard\frontend"
 ```
 
-```powershell
-pip install -r requirements.txt
-```
-
-### Initialize the database
-
-Run the Alembic migrations:
-
-```powershell
-python -m alembic upgrade head
-```
-
-This creates the SQLite database schema, including the table for storing ML prediction results.
-
-**Important:** Run migrations from inside the `backend` directory.
-
-### Verify the trained ML model
-
-The application expects this file:
-
-```text
-backend/artifacts/models/phishguard_model.joblib
-```
-
-Make sure the model artifact exists before starting the application.
-
-If the model artifact is missing or cannot be loaded, ML predictions will be unavailable and the detection engine may use its rule-based fallback.
-
-### Start the backend server
-
-```powershell
-python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
-```
-
-The backend will run at:
-
-http://127.0.0.1:8000
-
-API documentation:
-
-http://127.0.0.1:8000/docs
-
-Health endpoint:
-
-http://127.0.0.1:8000/api/health
-
-Keep this terminal running.
-
----
-
-## 4. Frontend setup
-
-Open a **second PowerShell terminal**.
-
-Navigate to the frontend directory:
-
-```powershell
-cd phishguard/frontend
-```
-
-If you are already inside the project root, use:
-
-```powershell
-cd frontend
-```
-
-Install the Node.js dependencies:
+Install dependencies:
 
 ```powershell
 npm install
 ```
 
-### Configure the backend API URL (optional)
-
-The frontend uses this default API address:
-
-```text
-http://127.0.0.1:8000/api
-```
-
-To customize it, create a `.env.local` file inside the frontend directory:
-
-```env
-VITE_API_BASE_URL=http://127.0.0.1:8000/api
-```
-
-### Start the frontend development server
+Start the development server:
 
 ```powershell
 npm run dev
 ```
 
-The frontend will normally run at:
+Open the frontend using the URL displayed by Vite, normally:
 
-http://localhost:5173
+`http://localhost:5173`
 
-Keep this terminal running too.
+### 4. Install the Chrome extension
 
----
+1. Open Google Chrome.
+2. Visit `chrome://extensions/`.
+3. Enable **Developer mode**.
+4. Select **Load unpacked**.
+5. Select the project's `extension` folder.
+6. Ensure the FastAPI backend is running.
+7. Refresh the browser tabs that were already open.
 
-# Running PhishGuard
+The extension communicates with the local backend at:
 
-Start both servers:
+`http://127.0.0.1:8000`
 
-| Component | Address |
-|---|---|
-| React frontend | http://localhost:5173 |
-| FastAPI backend | http://127.0.0.1:8000 |
-| Swagger documentation | http://127.0.0.1:8000/docs |
-| Backend health | http://127.0.0.1:8000/api/health |
+## API Endpoints
 
-Open the frontend in your browser:
+The primary API functionality includes:
 
-http://localhost:5173
-
-### How to scan a URL
-
-1. Open the PhishGuard dashboard.
-2. Enter a URL in the website URL input.
-3. Click **Scan URL**.
-4. Wait for the backend to analyze the URL.
-5. Review the ML prediction and phishing probability.
-6. Review the separate rule-based risk score.
-7. Check the detection signals and model information.
-8. View the saved result in scan history.
-
-**Safety:** Do not open suspicious URLs during testing. PhishGuard analyzes the URL string; you do not need to visit the suspicious website.
-
----
-
-# API Endpoints
-
-The backend currently provides the following endpoints:
-
-| Method | Endpoint | Description |
+| Endpoint | Method | Purpose |
 |---|---|---|
-| GET | `/` | API welcome message |
-| GET | `/api/health` | Backend health check |
-| POST | `/api/check-url` | Analyze a URL |
-| GET | `/api/history` | Retrieve scan history |
-| GET | `/api/stats` | Retrieve dashboard statistics |
-| POST | `/api/report` | Submit a URL report |
-| GET | `/api/reports` | Retrieve submitted reports |
+| `/api/check-url` | POST | Scan and classify a URL |
+| History endpoint | GET | Retrieve previous scans |
+| Statistics endpoint | GET | Retrieve scanning statistics |
+| Reports endpoints | GET/POST | View and submit URL reports |
+| Domain rules endpoints | GET/POST/DELETE | Manage allowlist and blocklist rules |
 
-### Example URL scanning request
+For the exact endpoint paths and request schemas, refer to the interactive API documentation at `/docs`.
 
-**Endpoint:**
+## Machine Learning
 
-```text
-POST http://127.0.0.1:8000/api/check-url
-```
+PhishGuard uses a Random Forest classifier to identify potentially malicious URLs.
 
-**JSON request:**
+The model analyzes URL-derived features rather than executing website content.
 
-```json
-{
-  "url": "https://www.google.com/"
-}
-```
+The detection pipeline includes:
 
-The response contains information such as:
+1. URL normalization and validation.
+2. Feature extraction.
+3. Machine learning inference.
+4. Phishing probability calculation.
+5. Threshold-based classification.
+6. Risk explanation and result storage.
 
-- Original and normalized URL.
-- Domain.
-- Rule-based risk score and risk level.
-- Detection reasons.
-- ML prediction.
-- Phishing probability.
-- Decision threshold.
-- Model version.
-- Detection method.
-- Scan ID and timestamp.
+The model was trained using a prepared URL dataset derived from PhiUSIIL.
 
----
+**Important:** Model evaluation metrics are based on the available evaluation dataset. They should not be interpreted as a guarantee that every phishing URL will be detected or every legitimate URL will be classified correctly.
 
-# Machine Learning Model
+## Testing
 
-PhishGuard uses a trained Random Forest classifier for URL-based phishing detection.
+### Backend tests
 
-The model uses URL-only features, including:
-
-- URL and hostname length.
-- Domain structure and subdomain count.
-- URL entropy and hostname entropy.
-- Suspicious keywords.
-- Suspicious top-level domains.
-- IP address usage.
-- HTTPS usage.
-- Punycode and encoded characters.
-- Special characters.
-- Brand similarity.
-
-The model produces an estimated phishing probability.
-
-The prediction is compared against the saved decision threshold to determine whether the URL is classified as phishing or legitimate.
-
-**Important:** The ML probability and rule-based risk score are separate measurements. Neither guarantees that a website is safe or malicious.
-
----
-
-# Testing
-
-## Backend tests
-
-Navigate to the backend directory and activate the virtual environment.
-
-Run:
+From the backend directory:
 
 ```powershell
 python -m pytest -q
 ```
 
-## Frontend production build
+### Frontend production build
 
-Navigate to the frontend directory:
+From the frontend directory:
 
 ```powershell
 npm run build
 ```
 
-## Frontend lint
+### Extension syntax validation
+
+From the project root:
 
 ```powershell
-npm run lint
+node --check .\extension\background.js
+node --check .\extension\content.js
+node --check .\extension\warning.js
 ```
 
-A successful build and lint check help verify that the frontend compiles and passes the configured lint rules.
-
----
-
-# Troubleshooting
-
-### 1. Frontend cannot connect to the backend
-
-Check that the backend is running:
-
-```text
-http://127.0.0.1:8000/api/health
-```
-
-Also verify the frontend API configuration:
-
-```env
-VITE_API_BASE_URL=http://127.0.0.1:8000/api
-```
-
-### 2. Database or migration errors
-
-Make sure the terminal is inside the backend directory and run:
+Validate the extension manifest:
 
 ```powershell
-python -m alembic current
+Get-Content .\extension\manifest.json | ConvertFrom-Json | Out-Null
 ```
 
-If setting up a fresh database, run:
+## Security Considerations
 
-```powershell
-python -m alembic upgrade head
-```
+- Only HTTP and HTTPS URLs are accepted by the URL validator.
+- Invalid URLs and malformed inputs are rejected.
+- Detection results are stored for administrative review.
+- Domain allowlist and blocklist policies are enforced.
+- The extension communicates with the backend for URL analysis.
 
-Do not run the baseline migration against an existing populated database without first checking its schema and migration state.
+The current development setup uses a local API server. Production deployment requires additional security configuration, authentication, rate limiting, and deployment hardening.
 
-### 3. ML model is unavailable
+## Current Development Status
 
-Check that this file exists:
+| Component | Status |
+|---|---|
+| FastAPI backend | Implemented |
+| URL validation | Implemented |
+| ML phishing detection | Implemented |
+| Database integration | Implemented |
+| React + TypeScript dashboard | Implemented |
+| Chrome browser extension | Implemented |
+| Warning page | Implemented |
+| Scan history | Implemented |
+| Domain allowlist/blocklist | Implemented |
+| Docker deployment and additional security hardening | Planned |
 
-```text
-backend/artifacts/models/phishguard_model.joblib
-```
+## Future Improvements
 
-Also make sure the backend dependencies are installed:
+- Docker-based deployment.
+- API key authentication.
+- Rate limiting and caching.
+- Further model evaluation and false-positive reduction.
+- Additional integration and security testing.
+- Production deployment improvements.
 
-```powershell
-pip install -r requirements.txt
-```
+## Project Repository
 
-Restart the backend after fixing the issue.
+GitHub: https://github.com/abhishek2006-create/phishguard
 
-### 4. Port already in use
+## Disclaimer
 
-If port 8000 is occupied, start FastAPI on another port and update `VITE_API_BASE_URL` accordingly.
-
-If port 5173 is occupied, Vite may offer another port. Make sure the chosen frontend origin is permitted by the backend CORS configuration.
-
----
-
-# Current Project Scope
-
-The current MVP includes:
-
-- FastAPI backend.
-- Trained Random Forest ML model.
-- Hybrid rule-based and ML detection.
-- SQLite database and Alembic migrations.
-- React and TypeScript dashboard.
-- URL scanning and result visualization.
-- Scan history and dashboard statistics.
-- Persistent ML prediction results.
-
-The Chrome browser extension and expanded admin console are planned for subsequent development milestones.
-
----
-
-# Security and Limitations
-
-- Predictions are estimates and should not be treated as definitive security decisions.
-- The current application is an MVP and does not yet implement authentication and authorization for its API endpoints.
-- CORS restrictions are not a replacement for API authentication.
-- Do not expose the current API publicly without implementing appropriate access controls, rate limiting, and additional security measures.
-- The ML model requires independent evaluation on fresh URLs before production use.
-- Do not visit suspicious URLs simply to test the classifier.
-
----
-
-# License
-
-This project is developed as a 5-day phishing detection project.
-
-Check the repository for licensing information before reusing or redistributing the source code or datasets.
+PhishGuard is a security assistance tool intended to help identify potentially malicious URLs. Its predictions are not a guarantee of website safety. Users should exercise caution when opening unfamiliar links.

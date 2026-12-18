@@ -1,0 +1,21 @@
+{
+  "source": "OpenPhish Community Feed",
+  "snapshot_date": "2026-12-18",
+  "input_url_count": 300,
+  "normalized_unique_url_count": 300,
+  "duplicate_count": 0,
+  "invalid_count": 0,
+  "unique_registered_domains": 274,
+  "phiusiil_exact_url_overlaps": 0,
+  "phiusiil_registered_domain_overlaps": 5,
+  "phiusiil_overlapping_domains_with_both_labels": 0,
+  "legitimate_candidate_overlaps": {
+    "exact_url_overlaps": 0,
+    "registered_domain_overlaps": 0
+  },
+  "external_regression_overlaps": {
+    "exact_url_overlaps": 0,
+    "registered_domain_overlaps": 0
+  },
+  "note": "Offline audit only. No candidate URL was visited. Feed-sourced candidates are not automatically approved for model training."
+}

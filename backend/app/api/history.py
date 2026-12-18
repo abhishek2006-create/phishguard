@@ -41,6 +41,8 @@ def get_history(
                 "is_suspicious": item.is_suspicious,
                 "reasons": item.reasons,
                 "ml": item.ml_result,
+                "domain_override": item.domain_override,
+                "policy_action": item.policy_action,
                 "created_at": item.created_at.isoformat(),
             }
             for item in records

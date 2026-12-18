@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 
-from app.api import check, health, history, reports
+from app.api import check,domain_rules, health, history, reports
 from app.config import APP_NAME, APP_VERSION
 
 logger = logging.getLogger(__name__)
@@ -25,7 +25,7 @@ app.add_middleware(
     # Chrome extension IDs contain 32 characters from a-p.
     allow_origin_regex=r"^chrome-extension://[a-p]{32}$",
     allow_credentials=False,
-    allow_methods=["GET", "POST"],
+    allow_methods=["GET", "POST","PATCH","DELETE"],
     allow_headers=["Content-Type"],
 )
 
@@ -38,6 +38,11 @@ async def handle_database_error(request, exc: SQLAlchemyError):
         content={"detail": "Database operation failed."},
     )
 
+app.include_router(
+    domain_rules.router,
+    prefix="/api",
+    tags=["Domain Rules"],
+)
 app.include_router(health.router, prefix="/api", tags=["Health"])
 app.include_router(check.router, prefix="/api", tags=["URL Analysis"])
 app.include_router(history.router, prefix="/api", tags=["History"])

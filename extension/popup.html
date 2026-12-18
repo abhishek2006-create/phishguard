@@ -1,0 +1,76 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PhishGuard</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <main class="container">
+    <header class="header">
+      <div class="logo">P</div>
+      <div>
+        <h1>PhishGuard</h1>
+        <p>Browser Protection</p>
+      </div>
+    </header>
+
+    <section class="current-section">
+      <span class="label">CURRENT WEBSITE</span>
+      <p id="currentUrl" class="url">Reading active tab...</p>
+    </section>
+
+    <button id="scanButton" disabled>
+      Scan current website
+    </button>
+
+    <div id="message" class="message" role="status">
+      Ready to scan.
+    </div>
+
+    <section id="result" class="result hidden">
+      <div class="result-header">
+        <span class="label">SCAN VERDICT</span>
+        <span id="verdict" class="verdict">UNKNOWN</span>
+      </div>
+
+      <div class="metric">
+        <span>Phishing probability</span>
+        <strong id="probability">N/A</strong>
+      </div>
+
+      <div class="metric">
+        <span>Rule-based risk</span>
+        <strong id="risk">N/A</strong>
+      </div>
+
+      <div class="metric">
+        <span>Risk score</span>
+        <strong id="score">N/A</strong>
+      </div>
+
+      <div class="metric">
+        <span>Model</span>
+        <strong id="model">N/A</strong>
+      </div>
+
+      <div class="reasons">
+        <h2>Detection reasons</h2>
+        <ul id="reasons"></ul>
+      </div>
+
+      <p class="disclaimer">
+        Predictions are estimates. A legitimate result does not guarantee
+        that a website is safe.
+      </p>
+    </section>
+
+    <footer>
+      Powered by PhishGuard ML
+    </footer>
+  </main>
+
+  <script src="popup.js"></script>
+</body>
+</html>

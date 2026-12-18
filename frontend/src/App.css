@@ -770,3 +770,120 @@ td small {
     flex-direction: column;
   }
 }
+
+/* Report submission form */
+
+.report-form-section {
+  margin-top: 22px;
+  padding: 20px;
+  background: #0d1727;
+  border: 1px solid #293b50;
+  border-radius: 9px;
+}
+
+.report-form-section h4 {
+  color: #e3ebf7;
+  font-size: 14px;
+  margin-bottom: 8px;
+}
+
+.report-form-section > p {
+  color: #899bb2;
+  font-size: 11px;
+  margin-bottom: 18px;
+  line-height: 1.6;
+}
+
+.report-form-section form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.report-form-section label {
+  color: #dce6f5;
+  font-size: 11px;
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+.report-form-section select,
+.report-form-section textarea {
+  width: 100%;
+  padding: 12px;
+  background: #0b1422;
+  border: 1px solid #31435a;
+  border-radius: 7px;
+  color: #e6f0fc;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.report-form-section textarea {
+  resize: vertical;
+}
+
+.report-form-section select:focus,
+.report-form-section textarea:focus {
+  outline: 1px solid #38d5a5;
+  border-color: #38d5a5;
+}
+
+.report-form-section button {
+  align-self: flex-start;
+  margin-top: 8px;
+  padding: 11px 18px;
+  border: 0;
+  border-radius: 7px;
+  background: #38d5a5;
+  color: #061a17;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.report-form-section button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.success-notice {
+  background: #12392f;
+  border: 1px solid #286b55;
+  color: #7be4bf;
+}
+
+.report-url {
+  max-width: 240px;
+  overflow-wrap: anywhere;
+}
+
+.report-actions {
+  display: flex;
+  gap: 7px;
+  min-width: 145px;
+}
+
+.report-actions button {
+  padding: 7px 9px;
+  border: 1px solid #286b55;
+  border-radius: 6px;
+  background: #12392f;
+  color: #7be4bf;
+  font-size: 10px;
+  cursor: pointer;
+}
+
+.report-actions button:hover {
+  background: #1a5141;
+}
+
+.report-actions .reject-button {
+  background: #421f2c;
+  border-color: #79374a;
+  color: #ff9aaa;
+}
+
+.report-actions .reject-button:hover {
+  background: #592638;
+}

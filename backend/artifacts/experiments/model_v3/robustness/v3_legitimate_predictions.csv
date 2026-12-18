@@ -1,0 +1,16 @@
+url,actual_label,actual_class,predicted_label,predicted_class,phishing_probability,threshold,algorithm,model_version,is_false_positive,is_false_negative,baseline_prediction,baseline_phishing_probability,source,verification_note
+https://github.com/,0,legitimate,1,phishing,0.7134941823048673,0.34,logistic_regression_unscaled,3.0.0-candidate,True,False,phishing,0.967762,official_site,Verify official GitHub homepage
+https://github.com/dashboard,0,legitimate,1,phishing,1.0,0.34,logistic_regression_unscaled,3.0.0-candidate,True,False,phishing,0.976478,official_site,Verify GitHub dashboard
+https://github.com/features,0,legitimate,1,phishing,1.0,0.34,logistic_regression_unscaled,3.0.0-candidate,True,False,phishing,0.979849,official_site,Verify GitHub features page
+https://github.com/login,0,legitimate,1,phishing,0.9999999999999976,0.34,logistic_regression_unscaled,3.0.0-candidate,True,False,phishing,0.975333,official_site,Verify GitHub login page
+https://www.github.com/,0,legitimate,0,legitimate,0.0163480244654507,0.34,logistic_regression_unscaled,3.0.0-candidate,False,False,legitimate,0.063752,official_site,Verify www GitHub homepage
+https://www.wikipedia.org/,0,legitimate,0,legitimate,0.0015235756876591491,0.34,logistic_regression_unscaled,3.0.0-candidate,False,False,legitimate,0.025574,official_site,Verify Wikipedia homepage
+https://en.wikipedia.org/wiki/Main_Page,0,legitimate,1,phishing,1.0,0.34,logistic_regression_unscaled,3.0.0-candidate,True,False,phishing,0.818636,official_site,Verify Wikipedia article index
+https://www.python.org/,0,legitimate,0,legitimate,0.0022814439522974793,0.34,logistic_regression_unscaled,3.0.0-candidate,False,False,legitimate,0.035298,official_site,Verify Python homepage
+https://www.python.org/downloads/,0,legitimate,1,phishing,1.0,0.34,logistic_regression_unscaled,3.0.0-candidate,True,False,phishing,0.750403,official_site,Verify Python downloads page
+https://docs.python.org/3/,0,legitimate,1,phishing,0.999770920371739,0.34,logistic_regression_unscaled,3.0.0-candidate,True,False,phishing,0.646735,official_site,Verify Python documentation
+https://www.mozilla.org/,0,legitimate,0,legitimate,0.0013884361742018494,0.34,logistic_regression_unscaled,3.0.0-candidate,False,False,legitimate,0.023904,official_site,Verify Mozilla homepage
+https://developer.mozilla.org/en-US/docs/Web,0,legitimate,1,phishing,1.0,0.34,logistic_regression_unscaled,3.0.0-candidate,True,False,phishing,0.882657,official_site,Verify MDN documentation
+https://www.microsoft.com/,0,legitimate,0,legitimate,0.02301267886996882,0.34,logistic_regression_unscaled,3.0.0-candidate,False,False,legitimate,0.344364,official_site,Verify Microsoft homepage
+https://support.google.com/,0,legitimate,1,phishing,0.762570981024678,0.34,logistic_regression_unscaled,3.0.0-candidate,True,False,legitimate,0.596042,official_site,Verify Google support homepage
+https://www.apple.com/,0,legitimate,0,legitimate,0.019068726848863612,0.34,logistic_regression_unscaled,3.0.0-candidate,False,False,legitimate,0.278738,official_site,Verify Apple homepage

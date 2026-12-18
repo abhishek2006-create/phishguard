@@ -1,0 +1,21 @@
+{
+  "experiment": "PhishGuard model v2 candidate",
+  "source_dataset": "C:\\Users\\abhis\\Web Dev\\phishguard\\backend\\data\\processed\\phiusiil_url_only.csv",
+  "contradiction_source": "C:\\Users\\abhis\\Web Dev\\phishguard\\backend\\data\\evaluation\\url_label_contradictions.csv",
+  "output_dataset": "C:\\Users\\abhis\\Web Dev\\phishguard\\backend\\data\\processed\\experiments\\phiusiil_candidate_v2.csv",
+  "input_rows": 234679,
+  "quarantined_url_rows": 84,
+  "invalid_rows": 0,
+  "duplicate_rows": 0,
+  "final_rows": 234595,
+  "legitimate_records": 134807,
+  "phishing_records": 99788,
+  "unique_registered_domains": 197662,
+  "quarantined_unique_urls": 84,
+  "label_mapping": {
+    "0": "legitimate",
+    "1": "phishing"
+  },
+  "tranco_included": false,
+  "production_model_modified": false
+}

@@ -16,8 +16,8 @@ from app.database import models  # noqa: F401 - register mapped tables.
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 ALEMBIC_INI = BACKEND_DIR / "alembic.ini"
 
-BASELINE_REVISION = "d1a1b2c3d4e5"
-HEAD_REVISION = "e6f7a8b9c0d1"
+EXISTING_SCHEMA_REVISION = "e6f7a8b9c0d1"
+HEAD_REVISION = "e0f33970de49"
 
 
 def migration_config(database_path: Path) -> Config:
@@ -64,10 +64,11 @@ def test_fresh_database_upgrade_matches_model_metadata(tmp_path):
         inspector = inspect(engine)
 
         assert inspector.get_table_names() == [
-            "alembic_version",
-            "url_checks",
-            "url_reports",
-        ]
+    "alembic_version",
+    "domain_rules",
+    "url_checks",
+    "url_reports",
+]
 
         assert "ml_result" in {
             column["name"]
@@ -85,9 +86,11 @@ def test_fresh_database_upgrade_matches_model_metadata(tmp_path):
             assert sqlite_counts(connection) == {
                 "url_checks": 0,
                 "url_reports": 0,
+                "domain_rules": 0,
             }
     finally:
         engine.dispose()
+
 
 
 def test_existing_database_can_be_stamped_then_upgraded_without_data_loss(
@@ -100,10 +103,28 @@ def test_existing_database_can_be_stamped_then_upgraded_without_data_loss(
         f"file:{quote(original_path.as_posix(), safe='/:')}?mode=ro"
     )
 
+    # Copy the real database into a disposable test database.
     with sqlite3.connect(original_uri, uri=True) as source:
+        with sqlite3.connect(copied_path) as destination:
+            source.backup(destination)
+
+    # Reconstruct the schema that existed at e6f7a8b9c0d1.
+    # Only the disposable copy is modified.
+    with sqlite3.connect(copied_path) as copied:
+        copied.execute("DROP TABLE IF EXISTS domain_rules")
+        copied.execute("DROP TABLE IF EXISTS alembic_version")
+
+        copied.execute(
+            "ALTER TABLE url_checks DROP COLUMN policy_action"
+        )
+        copied.execute(
+            "ALTER TABLE url_checks DROP COLUMN domain_override"
+        )
+
+        # Capture the old schema and record counts after reconstruction.
         before_tables = [
             row[0]
-            for row in source.execute(
+            for row in copied.execute(
                 "SELECT name FROM sqlite_master "
                 "WHERE type='table' "
                 "AND name NOT LIKE 'sqlite_%' "
@@ -113,7 +134,7 @@ def test_existing_database_can_be_stamped_then_upgraded_without_data_loss(
         ]
 
         before_counts = {
-            table: source.execute(
+            table: copied.execute(
                 f'SELECT count(*) FROM "{table}"'
             ).fetchone()[0]
             for table in before_tables
@@ -122,34 +143,25 @@ def test_existing_database_can_be_stamped_then_upgraded_without_data_loss(
         before_schema = [
             (
                 table,
-                source.execute(
+                copied.execute(
                     "SELECT sql FROM sqlite_master "
                     "WHERE type='table' AND name=?",
                     (table,),
                 ).fetchone()[0],
-                source.execute(
+                copied.execute(
                     f'PRAGMA table_info("{table}")'
                 ).fetchall(),
-                source.execute(
+                copied.execute(
                     f'PRAGMA index_list("{table}")'
                 ).fetchall(),
             )
             for table in before_tables
         ]
 
-        with sqlite3.connect(copied_path) as destination:
-            source.backup(destination)
-
-    # Simulate a pre-Alembic existing database.
-    with sqlite3.connect(copied_path) as copied_for_setup:
-        copied_for_setup.execute(
-            "DROP TABLE IF EXISTS alembic_version"
-        )
-
     config = migration_config(copied_path)
 
-    # First stamp the existing schema at the baseline.
-    command.stamp(config, BASELINE_REVISION)
+    # Stamp the reconstructed existing schema at its correct revision.
+    command.stamp(config, EXISTING_SCHEMA_REVISION)
 
     with sqlite3.connect(copied_path) as copied:
         stamped_revision = copied.execute(
@@ -192,38 +204,46 @@ def test_existing_database_can_be_stamped_then_upgraded_without_data_loss(
             for table in stamped_tables
         ]
 
-    # Stamping must not change the existing schema or its records.
-    assert stamped_revision == BASELINE_REVISION
-    assert stamped_tables == before_tables
-    assert stamped_counts == before_counts
-    assert stamped_schema == before_schema
+        assert stamped_revision == EXISTING_SCHEMA_REVISION
+        assert stamped_tables == before_tables
+        assert stamped_counts == before_counts
+        assert stamped_schema == before_schema
 
-    # Now apply the new ML persistence migration.
+    # Apply both migrations after the existing-schema baseline.
     command.upgrade(config, "head")
 
     engine = create_engine(f"sqlite:///{copied_path.as_posix()}")
     try:
         inspector = inspect(engine)
 
-        assert "ml_result" in {
+        url_check_columns = {
             column["name"]
             for column in inspector.get_columns("url_checks")
         }
 
+        assert "ml_result" in url_check_columns
+        assert "domain_override" in url_check_columns
+        assert "policy_action" in url_check_columns
+
         with engine.connect() as connection:
             assert get_version(connection) == HEAD_REVISION
 
-            # No existing scan or report records may be lost.
-            assert sqlite_counts(connection) == before_counts
+            after_counts = sqlite_counts(connection)
 
-            # The migrated database must match current model metadata.
+            # Existing scan and report records must remain unchanged.
+            for table, count in before_counts.items():
+                assert after_counts[table] == count
+
+            # The newly created domain rules table must start empty.
+            assert after_counts["domain_rules"] == 0
+
+            # The upgraded schema must match current SQLAlchemy metadata.
             assert compare_metadata(
                 MigrationContext.configure(connection),
                 Base.metadata,
             ) == []
     finally:
         engine.dispose()
-
 
 def test_downgrade_removes_schema_only_from_disposable_database(tmp_path):
     database_path = tmp_path / "disposable.sqlite3"
